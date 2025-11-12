@@ -1,0 +1,45 @@
+{
+  "coordinator": "http://cloudnode-lb.example.com:8080",
+  "enable_storage": true,
+  "enable_compute": false,
+  "chunk_dir": "/opt/cloudnode/chunks",
+  "enable_election": true,
+  "node_id": "prod-node-01",
+  "raft_bind_addr": "10.0.1.10:7000",
+  "raft_data_dir": "/opt/cloudnode/raft",
+  "peers": [
+    "10.0.1.11:7000",
+    "10.0.1.12:7000"
+  ],
+  "coordinator_port": "8080",
+  "database": {
+    "type": "sqlite",
+    "path": "/opt/cloudnode/data/cloudnode.db",
+    "backup_interval": "1h",
+    "backup_retention": "30d"
+  },
+  "security": {
+    "tls_enabled": true,
+    "cert_file": "/opt/cloudnode/certs/server.crt",
+    "key_file": "/opt/cloudnode/certs/server.key",
+    "ca_file": "/opt/cloudnode/certs/ca.crt"
+  },
+  "monitoring": {
+    "metrics_enabled": true,
+    "metrics_port": "9090",
+    "health_check_interval": "30s",
+    "log_level": "info"
+  },
+  "storage": {
+    "max_chunk_size": "64MB",
+    "replication_factor": 3,
+    "compression_enabled": true,
+    "encryption_enabled": true
+  },
+  "limits": {
+    "max_connections": 1000,
+    "rate_limit_rps": 100,
+    "max_file_size": "10GB",
+    "max_storage_per_user": "100GB"
+  }
+}

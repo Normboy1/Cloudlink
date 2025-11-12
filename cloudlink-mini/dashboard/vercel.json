@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "env": {
+    "VITE_API_URL": "https://624gtaw1uh.execute-api.us-east-1.amazonaws.com/prod"
+  }
+}

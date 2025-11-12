@@ -1,0 +1,14 @@
+{
+  "coordinator": "http://127.0.0.1:8080",
+  "enable_storage": true,
+  "enable_compute": false,
+  "chunk_dir": "./data/chunks_node1",
+  "max_storage_gb": 2,
+  "storage_configured": true,
+  "enable_election": true,
+  "node_id": "node1",
+  "raft_bind_addr": "127.0.0.1:7000",
+  "raft_data_dir": "./data/raft_node1",
+  "peers": [],
+  "coordinator_port": "8080"
+}

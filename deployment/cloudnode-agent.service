@@ -1,0 +1,33 @@
+[Unit]
+Description=CloudNode Distributed Storage Agent
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=cloudnode
+Group=cloudnode
+WorkingDirectory=/opt/cloudnode
+ExecStart=/opt/cloudnode/cloudnode-agent-linux
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/cloudnode
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=1G
+
+# Environment
+Environment=CLOUDNODE_CONFIG=/opt/cloudnode/agent_config.json
+Environment=CLOUDNODE_LOG_LEVEL=info
+
+[Install]
+WantedBy=multi-user.target

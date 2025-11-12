@@ -1,0 +1,21 @@
+# Example SAM configuration
+# Copy to samconfig.toml and customize
+
+version = 0.1
+
+[default]
+[default.deploy]
+[default.deploy.parameters]
+stack_name = "cloudlink-mini-prod"
+s3_bucket = "aws-sam-cli-managed-default-samclisourcebucket-xxxxx"
+s3_prefix = "cloudlink-mini"
+region = "us-east-1"
+confirm_changeset = true
+capabilities = "CAPABILITY_IAM"
+parameter_overrides = "Environment=prod"
+image_repositories = []
+
+[default.build]
+[default.build.parameters]
+cached = true
+parallel = true

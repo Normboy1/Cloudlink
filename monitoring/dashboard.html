@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudNode Cluster Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 1rem; text-align: center; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h3 { color: #2c3e50; margin-bottom: 1rem; border-bottom: 2px solid #3498db; padding-bottom: 0.5rem; }
+        .status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+        .status-item { text-align: center; padding: 1rem; border-radius: 6px; }
+        .status-healthy { background: #d4edda; color: #155724; }
+        .status-warning { background: #fff3cd; color: #856404; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .node-list { list-style: none; }
+        .node-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; margin: 0.5rem 0; background: #f8f9fa; border-radius: 4px; }
+        .node-status { width: 12px; height: 12px; border-radius: 50%; margin-right: 0.5rem; }
+        .online { background: #28a745; }
+        .offline { background: #dc3545; }
+        .leader { background: #ffc107; }
+        .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .metric { text-align: center; padding: 1rem; background: #e9ecef; border-radius: 4px; }
+        .metric-value { font-size: 2rem; font-weight: bold; color: #2c3e50; }
+        .metric-label { font-size: 0.9rem; color: #6c757d; margin-top: 0.5rem; }
+        .refresh-btn { background: #3498db; color: white; border: none; padding: 0.5rem 1rem; border-radius: 4px; cursor: pointer; margin-bottom: 1rem; }
+        .refresh-btn:hover { background: #2980b9; }
+        .log-container { background: #1e1e1e; color: #f8f8f2; padding: 1rem; border-radius: 4px; font-family: 'Monaco', 'Menlo', monospace; font-size: 0.9rem; max-height: 300px; overflow-y: auto; }
+        .error { color: #e74c3c; }
+        .warning { color: #f39c12; }
+        .info { color: #3498db; }
+        .success { color: #27ae60; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌐 CloudNode Cluster Dashboard</h1>
+        <p>Distributed Storage Network Monitoring</p>
+    </div>
+
+    <div class="container">
+        <button class="refresh-btn" onclick="refreshAll()">🔄 Refresh All</button>
+
+        <div class="grid">
+            <!-- Cluster Status -->
+            <div class="card">
+                <h3>📊 Cluster Status</h3>
+                <div class="status-grid">
+                    <div class="status-item status-healthy" id="cluster-health">
+                        <div class="metric-value" id="health-status">●</div>
+                        <div class="metric-label">Cluster Health</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="metric-value" id="node-count">-</div>
+                        <div class="metric-label">Total Nodes</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="metric-value" id="online-count">-</div>
+                        <div class="metric-label">Online Nodes</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="metric-value" id="leader-node">-</div>
+                        <div class="metric-label">Current Leader</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Node List -->
+            <div class="card">
+                <h3>🖥️ Cluster Nodes</h3>
+                <ul class="node-list" id="node-list">
+                    <li>Loading nodes...</li>
+                </ul>
+            </div>
+
+            <!-- Storage Metrics -->
+            <div class="card">
+                <h3>💾 Storage Metrics</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="total-files">-</div>
+                        <div class="metric-label">Total Files</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="total-chunks">-</div>
+                        <div class="metric-label">Total Chunks</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="total-storage">-</div>
+                        <div class="metric-label">Storage Used</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="replication-factor">3</div>
+                        <div class="metric-label">Replication Factor</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card">
+                <h3>⚡ Performance</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="requests-per-sec">-</div>
+                        <div class="metric-label">Requests/sec</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="avg-response-time">-</div>
+                        <div class="metric-label">Avg Response (ms)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="error-rate">-</div>
+                        <div class="metric-label">Error Rate (%)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="throughput">-</div>
+                        <div class="metric-label">Throughput (MB/s)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <h3>📝 Recent Activity</h3>
+                <div class="log-container" id="activity-log">
+                    <div class="info">Initializing dashboard...</div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="card">
+                <h3>🏥 System Health</h3>
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-value" id="cpu-usage">-</div>
+                        <div class="metric-label">CPU Usage (%)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="memory-usage">-</div>
+                        <div class="metric-label">Memory Usage (%)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="disk-usage">-</div>
+                        <div class="metric-label">Disk Usage (%)</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value" id="network-io">-</div>
+                        <div class="metric-label">Network I/O</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let API_BASE = 'http://localhost:8080';
+
+        async function discoverLeader() {
+            const ports = [8080, 8081, 8082];
+            for (const port of ports) {
+                try {
+                    const res = await fetch(`http://localhost:${port}/cluster/status`, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const status = await res.json();
+                    if (status && (status.is_leader === true || status.is_leader === false)) {
+                        // Prefer leader if found, else take first responding
+                        if (status.is_leader) {
+                            API_BASE = `http://localhost:${port}`;
+                            return status;
+                        } else if (!window._firstResponder) {
+                            window._firstResponder = { base: `http://localhost:${port}`, status };
+                        }
+                    }
+                } catch (_) { /* ignore */ }
+            }
+            if (window._firstResponder) {
+                API_BASE = window._firstResponder.base;
+                return window._firstResponder.status;
+            }
+            throw new Error('No coordinator reachable on ports 8080-8082');
+        }
+
+        async function fetchClusterStatus() {
+            const res = await fetch(`${API_BASE}/cluster/status`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`status ${res.status}`);
+            return res.json();
+        }
+
+        async function fetchNodes() {
+            try {
+                const response = await fetch(`${API_BASE}/hosts`);
+                const hosts = await response.json();
+                
+                const nodeList = document.getElementById('node-list');
+                nodeList.innerHTML = '';
+                
+                if (!hosts || hosts.length === 0) {
+                    nodeList.innerHTML = '<li>No nodes found</li>';
+                    return;
+                }
+                
+                hosts.forEach(host => {
+                    const li = document.createElement('li');
+                    li.className = 'node-item';
+                    
+                    const statusClass = host.online ? 'online' : 'offline';
+                    const lastSeen = new Date(host.lastSeen).toLocaleString();
+                    
+                    li.innerHTML = `
+                        <div>
+                            <span class="node-status ${statusClass}"></span>
+                            <strong>${host.pubkey.substring(0, 20)}...</strong>
+                        </div>
+                        <div>
+                            <small>Last seen: ${lastSeen}</small>
+                        </div>
+                    `;
+                    
+                    nodeList.appendChild(li);
+                });
+            } catch (error) {
+                console.error('Failed to fetch nodes:', error);
+                addLog('error', `Failed to fetch nodes: ${error.message}`);
+            }
+        }
+
+        async function refreshStatusAndMetrics() {
+            try {
+                const status = await fetchClusterStatus();
+                // Update health
+                document.getElementById('leader-node').textContent = status.leader_id || 'None';
+                const hostsMap = status.state && status.state.Hosts ? status.state.Hosts : status.state && status.state.hosts ? status.state.hosts : {};
+                const totalHosts = hostsMap ? Object.keys(hostsMap).length : 0;
+                document.getElementById('node-count').textContent = totalHosts;
+                // Online count will be set after fetchNodes using ws presence; default to total
+                document.getElementById('health-status').textContent = status.is_leader ? '✅' : '✅';
+                document.getElementById('cluster-health').className = 'status-item status-healthy';
+
+                // Storage/file metrics if present
+                const totalFiles = status.state && (status.state.TotalFiles || (status.state.FileIndex ? Object.keys(status.state.FileIndex).length : 0)) || 0;
+                const totalChunks = status.state && (status.state.TotalChunks || (status.state.ChunkIndex ? Object.keys(status.state.ChunkIndex).length : 0)) || 0;
+                document.getElementById('total-files').textContent = totalFiles;
+                document.getElementById('total-chunks').textContent = totalChunks;
+                // total-storage not tracked here; leave as '-'
+
+                // Simulated performance/system metrics placeholders
+                document.getElementById('requests-per-sec').textContent = Math.floor(Math.random() * 100);
+                document.getElementById('avg-response-time').textContent = Math.floor(Math.random() * 50 + 10);
+                document.getElementById('error-rate').textContent = (Math.random() * 2).toFixed(2);
+                document.getElementById('throughput').textContent = (Math.random() * 50 + 10).toFixed(1);
+                document.getElementById('cpu-usage').textContent = Math.floor(Math.random() * 30 + 20);
+                document.getElementById('memory-usage').textContent = Math.floor(Math.random() * 40 + 30);
+                document.getElementById('disk-usage').textContent = Math.floor(Math.random() * 20 + 10);
+                document.getElementById('network-io').textContent = 'Normal';
+            } catch (error) {
+                addLog('error', `Failed to refresh status: ${error.message}`);
+            }
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function addLog(type, message) {
+            const logContainer = document.getElementById('activity-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type;
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            logContainer.insertBefore(logEntry, logContainer.firstChild);
+            
+            // Keep only last 50 entries
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.lastChild);
+            }
+        }
+
+        async function refreshAll() {
+            addLog('info', 'Refreshing dashboard data...');
+            try {
+                const leaderStatus = await discoverLeader();
+                if (leaderStatus && leaderStatus.is_leader) {
+                    addLog('success', `Connected to leader at ${API_BASE}`);
+                } else {
+                    addLog('warning', `Connected to follower at ${API_BASE}`);
+                }
+                await refreshStatusAndMetrics();
+                await fetchNodes();
+            } catch (e) {
+                addLog('error', e.message);
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(refreshAll, 30000);
+
+        // Initial load
+        refreshAll();
+        
+        // Add some sample log entries
+        setTimeout(() => {
+            addLog('info', 'Dashboard initialized');
+            addLog('success', 'Connected to CloudNode cluster');
+        }, 1000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "coordinator": "http://172.28.201.234:8080",
+  "enable_storage": true,
+  "enable_compute": false,
+  "chunk_dir": "/Users/normanmaxey/.cloudnode/prod_chunks",
+  "enable_election": false,
+  "node_id": "storage-node-1",
+  "coordinator_port": "8080"
+}

@@ -1,0 +1,353 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: CloudLink Mini - AWS-powered mesh network backend
+
+Globals:
+  Function:
+    Runtime: python3.11
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        NODES_TABLE: !Ref NodesTable
+        TASKS_TABLE: !Ref TasksTable
+        SIGNALS_TABLE: !Ref SignalsTable
+        BUCKET_NAME: !Ref StorageBucket
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - prod
+    Description: Deployment environment
+
+Resources:
+  # DynamoDB Tables
+  NodesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub cloudlink-nodes-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: nodeId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: lastSeen
+          AttributeType: N
+      KeySchema:
+        - AttributeName: nodeId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: StatusIndex
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: lastSeen
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  TasksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub cloudlink-tasks-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: taskId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+        - AttributeName: createdAt
+          AttributeType: N
+      KeySchema:
+        - AttributeName: taskId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: StatusIndex
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: createdAt
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+
+  SignalsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub cloudlink-signals-${Environment}
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: toNodeId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: N
+      KeySchema:
+        - AttributeName: toNodeId
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  # S3 Bucket
+  StorageBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub cloudlink-storage-${AWS::AccountId}-${Environment}
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - '*'
+            AllowedMethods:
+              - GET
+              - PUT
+              - POST
+              - DELETE
+            AllowedOrigins:
+              - '*'
+            MaxAge: 3600
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteOldOutputs
+            Status: Enabled
+            ExpirationInDays: 7
+            Prefix: outputs/
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  # Lambda Functions
+  RegisterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/register/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+      Events:
+        Register:
+          Type: Api
+          Properties:
+            Path: /register
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  HeartbeatFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/heartbeat/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref NodesTable
+      Events:
+        Heartbeat:
+          Type: Api
+          Properties:
+            Path: /heartbeat
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  RequestTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/request_task/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TasksTable
+      Events:
+        RequestTask:
+          Type: Api
+          Properties:
+            Path: /requestTask
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  CompleteTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/complete_task/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TasksTable
+      Events:
+        CompleteTask:
+          Type: Api
+          Properties:
+            Path: /completeTask
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  SignalOfferFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/signal_offer/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SignalsTable
+      Events:
+        SignalOffer:
+          Type: Api
+          Properties:
+            Path: /signal/offer
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  SignalAnswerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/signal_answer/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SignalsTable
+      Events:
+        SignalAnswer:
+          Type: Api
+          Properties:
+            Path: /signal/answer
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  SignalInboxFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/signal_inbox/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SignalsTable
+      Events:
+        SignalInbox:
+          Type: Api
+          Properties:
+            Path: /signal/inbox
+            Method: GET
+            RestApiId: !Ref CloudLinkApi
+
+  ListNodesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/list_nodes/
+      Handler: app.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref NodesTable
+      Events:
+        ListNodes:
+          Type: Api
+          Properties:
+            Path: /nodes
+            Method: GET
+            RestApiId: !Ref CloudLinkApi
+
+  ListTasksFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/list_tasks/
+      Handler: app.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref TasksTable
+      Events:
+        ListTasks:
+          Type: Api
+          Properties:
+            Path: /tasks
+            Method: GET
+            RestApiId: !Ref CloudLinkApi
+
+  CreateTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/create_task/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TasksTable
+        - S3CrudPolicy:
+            BucketName: !Ref StorageBucket
+      Events:
+        CreateTask:
+          Type: Api
+          Properties:
+            Path: /tasks
+            Method: POST
+            RestApiId: !Ref CloudLinkApi
+
+  GetPeersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: functions/get_peers/
+      Handler: app.handler
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref NodesTable
+      Events:
+        GetPeers:
+          Type: Api
+          Properties:
+            Path: /peers
+            Method: GET
+            RestApiId: !Ref CloudLinkApi
+
+  # API Gateway
+  CloudLinkApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref Environment
+      Cors:
+        AllowMethods: "'GET,POST,PUT,DELETE,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
+      Auth:
+        ApiKeyRequired: false  # Set to true and create API keys for production
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub https://${CloudLinkApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+    Export:
+      Name: !Sub ${AWS::StackName}-ApiEndpoint
+
+  NodesTableName:
+    Description: DynamoDB Nodes table name
+    Value: !Ref NodesTable
+    Export:
+      Name: !Sub ${AWS::StackName}-NodesTable
+
+  TasksTableName:
+    Description: DynamoDB Tasks table name
+    Value: !Ref TasksTable
+    Export:
+      Name: !Sub ${AWS::StackName}-TasksTable
+
+  StorageBucketName:
+    Description: S3 storage bucket name
+    Value: !Ref StorageBucket
+    Export:
+      Name: !Sub ${AWS::StackName}-StorageBucket
+
+  Region:
+    Description: AWS Region
+    Value: !Ref AWS::Region
+    Export:
+      Name: !Sub ${AWS::StackName}-Region

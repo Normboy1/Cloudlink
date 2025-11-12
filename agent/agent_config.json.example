@@ -1,0 +1,12 @@
+{
+  "coordinator": "http://192.168.1.10:8080",
+  "enable_storage": true,
+  "enable_compute": false,
+  "chunk_dir": "/Users/you/.cloudnode/chunks",
+  "enable_election": true,
+  "node_id": "unique-node-name",
+  "raft_bind_addr": "192.168.1.10:7000",
+  "raft_data_dir": "/Users/you/.cloudnode/raft",
+  "peers": ["192.168.1.11:7000", "192.168.1.12:7000"],
+  "coordinator_port": "8080"
+}
