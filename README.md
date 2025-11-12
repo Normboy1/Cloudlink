@@ -1,43 +1,74 @@
-# 🌐 CloudNode - Distributed Storage Network
+# 🌐 CloudLink - Distributed Cloud Platform
 
-**CloudNode** is a production-ready distributed storage system with automatic leader election, fault tolerance, and horizontal scaling. Built with Go and Raft consensus for enterprise-grade reliability.
+**CloudLink** is a comprehensive distributed cloud platform featuring two powerful systems:
 
-## 🚀 Features
+1. **CloudNode** - Enterprise-grade distributed storage with Raft consensus (Go)
+2. **CloudLink-mini** - AWS-powered personal cloud mesh network (Python)
 
-- **🗳️ Automatic Leader Election** - Raft consensus prevents split-brain scenarios
-- **🔄 Fault Tolerance** - Survives coordinator failures with seamless failover  
-- **📊 Real-time Monitoring** - Web dashboard with cluster health metrics
-- **⚖️ Load Balancing** - Intelligent request routing and distribution
-- **🔒 Security** - Ed25519 signatures, TLS encryption, access controls
-- **💾 Persistent Storage** - SQLite backend with automatic backups
-- **🎯 High Performance** - Concurrent operations with connection pooling
-- **🐳 Easy Deployment** - Docker, systemd, and cloud-ready configurations
+---
 
-## 📁 Project Structure
+## 📦 Projects Overview
+
+### 🔷 CloudNode - Distributed Storage System
+
+**Enterprise-grade distributed storage with automatic leader election and fault tolerance.**
+
+**Key Features:**
+- 🗳️ **Raft Consensus** - Automatic leader election, prevents split-brain
+- 🔄 **Fault Tolerance** - Seamless coordinator failover
+- 📊 **Real-time Monitoring** - Web dashboard with cluster health metrics
+- ⚖️ **Load Balancing** - Intelligent request routing
+- 🔒 **Security** - Ed25519 signatures, TLS encryption
+- 💾 **Persistent Storage** - SQLite backend with automatic backups
+- 🎯 **High Performance** - Concurrent operations, connection pooling
+- 🐳 **Easy Deployment** - Docker, systemd, cloud-ready
+
+**Tech Stack:** Go, Raft, WebSocket, SQLite, Next.js
+
+### 🔶 CloudLink-mini - Personal Cloud Mesh
+
+**Turn any computer into a cloud node with P2P mesh networking and AWS control plane.**
+
+**Key Features:**
+- ☁️ **AWS Control Plane** - API Gateway, Lambda, DynamoDB, S3
+- 🕸️ **P2P Mesh Network** - WebRTC data channels with NAT traversal
+- 📊 **Live Metrics** - CPU, RAM, disk, bandwidth monitoring
+- 🎯 **Task Execution** - SHA256, image resize, custom jobs
+- 🧠 **Smart Routing** - Lowest RTT neighbor selection
+- 📱 **Live Dashboard** - React-based real-time monitoring
+- 🔐 **Secure** - Pre-signed URLs, WebRTC encryption
+
+**Tech Stack:** Python, AWS SAM, WebRTC, React, Vite, TypeScript
+
+## 📁 Repository Structure
 
 ```
-CloudNode/
-├── agent/                  # Core agent (Go)
-│   ├── main.go            # Main agent with dual coordinator/storage roles
-│   ├── election/          # Raft consensus implementation
-│   ├── coordinator/       # Coordinator service (when elected leader)
-│   ├── connect/           # WebSocket client for storage operations
-│   └── build_*.sh         # Build scripts for all platforms
-├── backend/               # Legacy Node.js coordinator (optional)
-├── dashboard/             # Next.js monitoring dashboard
-├── deployment/            # Production deployment tools
-│   ├── deploy.sh          # Automated deployment script
-│   ├── cloudnode-agent.service # Systemd service file
-│   └── production_config.json   # Production configuration template
-├── monitoring/            # Health checking and metrics
-├── loadbalancer/          # Load balancer for multi-node clusters
-├── storage/               # Database backend (SQLite)
-└── testing/               # Comprehensive test suite
+CloudLink/
+├── agent/                     # CloudNode: Core Go agent
+│   ├── main.go               # Dual coordinator/storage roles
+│   ├── election/             # Raft consensus
+│   ├── coordinator/          # Coordinator service
+│   └── connect/              # WebSocket client
+├── client/                    # CloudNode: Go client CLI
+├── backend/                   # CloudNode: Legacy Node.js coordinator
+├── dashboard/                 # CloudNode: Next.js monitoring
+├── deployment/                # CloudNode: Production deployment
+├── monitoring/                # CloudNode: Health checks
+├── loadbalancer/              # CloudNode: Load balancer
+├── storage/                   # CloudNode: SQLite backend
+├── testing/                   # CloudNode: Test suite
+└── cloudlink-mini/            # CloudLink-mini: Complete AWS mesh system
+    ├── agent/                 # Python agent with WebRTC
+    ├── backend/               # AWS SAM Lambda functions
+    ├── dashboard/             # React dashboard
+    └── examples/              # Usage examples
 ```
 
 ## ⚡ Quick Start
 
-### 1. Build Agent
+### 🔷 CloudNode (Distributed Storage)
+
+#### 1. Build Agent
 ```bash
 cd agent/
 # macOS
@@ -50,13 +81,13 @@ cd agent/
 powershell .\build_win.ps1
 ```
 
-### 2. Single Node (Development)
+#### 2. Single Node (Development)
 ```bash
 # Start with default config (becomes leader automatically)
 ./cloudnode-agent-macos
 ```
 
-### 3. Multi-Node Cluster (Production)
+#### 3. Multi-Node Cluster (Production)
 ```bash
 # Node 1 (Bootstrap)
 cat > agent_config.json <<EOF
@@ -81,23 +112,38 @@ cat > agent_config.json <<EOF
 }
 EOF
 ./cloudnode-agent-linux
-
-# Node 3 (Join cluster)
-cat > agent_config.json <<EOF
-{
-  "enable_election": true,
-  "node_id": "node3",
-  "raft_bind_addr": "192.168.1.12:7000", 
-  "peers": ["192.168.1.10:7000", "192.168.1.11:7000"],
-  "coordinator_port": "8080"
-}
-EOF
-./cloudnode-agent-linux
 ```
 
-## 🖥️ Monitoring Dashboard
+### 🔶 CloudLink-mini (AWS Mesh Network)
 
-Access the web dashboard at `http://localhost:3000`:
+#### 1. Deploy Backend
+```bash
+cd cloudlink-mini/backend
+sam build
+sam deploy --guided
+# Note the API endpoint URL
+```
+
+#### 2. Run Agent
+```bash
+cd cloudlink-mini/agent
+pip install -r requirements.txt
+export API_URL="https://xxx.execute-api.region.amazonaws.com/prod"
+python agent.py
+```
+
+#### 3. Launch Dashboard
+```bash
+cd cloudlink-mini/dashboard
+npm install
+npm run dev
+# Open http://localhost:5173
+```
+
+## 🖥️ Monitoring Dashboards
+
+### CloudNode Dashboard
+Access at `http://localhost:3000`:
 
 ```bash
 cd dashboard/
@@ -105,53 +151,41 @@ npm install
 npm run dev
 ```
 
-**Dashboard Features:**
+**Features:**
 - 📊 Real-time cluster status
 - 🖥️ Node health monitoring  
 - 💾 Storage metrics and usage
 - ⚡ Performance analytics
 - 📝 Live activity logs
-- 🏥 System health indicators
+
+### CloudLink-mini Dashboard
+Access at `http://localhost:5173`:
+
+```bash
+cd cloudlink-mini/dashboard/
+npm install
+npm run dev
+```
+
+**Features:**
+- 🕸️ P2P mesh topology visualization
+- 📊 Real-time node metrics
+- 🎯 Task queue and execution status
+- 🔗 WebRTC connection status
+- 📈 Performance graphs
 
 ## 🔧 Production Deployment
 
-### Automated Deployment
+### CloudNode Deployment
+
+#### Automated
 ```bash
-# Run as root
 sudo ./deployment/deploy.sh
 ```
 
-This script:
-- ✅ Creates `cloudnode` user and directories
-- ✅ Installs binary and systemd service
-- ✅ Configures firewall rules
-- ✅ Sets up log rotation
-- ✅ Creates default configuration
-
-### Manual Deployment
+#### Docker
 ```bash
-# Create user and directories
-sudo useradd -r -s /bin/false cloudnode
-sudo mkdir -p /opt/cloudnode/{bin,config,data,logs,raft,chunks}
-sudo chown -R cloudnode:cloudnode /opt/cloudnode
-
-# Copy binary
-sudo cp cloudnode-agent-linux /opt/cloudnode/bin/
-sudo chmod +x /opt/cloudnode/bin/cloudnode-agent-linux
-
-# Install systemd service
-sudo cp deployment/cloudnode-agent.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable cloudnode-agent
-sudo systemctl start cloudnode-agent
-```
-
-### Docker Deployment
-```bash
-# Build image
 docker build -t cloudnode:latest .
-
-# Run container
 docker run -d \
   --name cloudnode-node1 \
   -p 8080:8080 \
@@ -160,46 +194,62 @@ docker run -d \
   cloudnode:latest
 ```
 
+### CloudLink-mini Deployment
+
+#### AWS SAM
+```bash
+cd cloudlink-mini/backend
+sam build
+sam deploy --guided
+```
+
+#### Dashboard (Vercel)
+```bash
+cd cloudlink-mini/dashboard
+npm run build
+vercel deploy
+```
+
+See `cloudlink-mini/DEPLOYMENT_CHECKLIST.md` for detailed AWS setup.
+
 ## 🧪 Testing
 
-### Comprehensive Test Suite
+### CloudNode Tests
 ```bash
-# Test single node
+# Comprehensive test suite
 python3 testing/cluster_test.py localhost:8080
 
-# Test multi-node cluster
+# Multi-node cluster
 python3 testing/cluster_test.py \
   192.168.1.10:8080 \
   192.168.1.11:8080 \
   192.168.1.12:8080
+
+# Manual testing
+curl http://localhost:8080/cluster/status
+curl http://localhost:8080/hosts
+python3 test_push.py
 ```
 
-**Test Coverage:**
-- ✅ Node connectivity and health
-- ✅ Leader election and failover
-- ✅ File upload/download operations
-- ✅ Data consistency across nodes
-- ✅ Concurrent operations under load
-- ✅ Performance benchmarking
-
-### Manual Testing
+### CloudLink-mini Tests
 ```bash
-# Check cluster status
-curl http://localhost:8080/cluster/status
+cd cloudlink-mini
 
-# List storage hosts  
-curl http://localhost:8080/hosts
+# Test workflow
+./test-workflow.sh
 
-# Upload test file
-python3 test_push.py
+# Run multiple agents
+./run-multiple-agents.sh
 
-# Monitor logs
-journalctl -u cloudnode-agent -f
+# Submit test task
+python examples/submit-task.py
 ```
 
 ## ⚙️ Configuration
 
-### Core Settings
+### CloudNode Configuration
+
+**Core Settings** (`agent_config.json`):
 ```json
 {
   "enable_election": true,
@@ -213,132 +263,191 @@ journalctl -u cloudnode-agent -f
 }
 ```
 
-### Production Settings
-```json
-{
-  "database": {
-    "type": "sqlite",
-    "path": "/opt/cloudnode/data/cloudnode.db",
-    "backup_interval": "1h"
-  },
-  "security": {
-    "tls_enabled": true,
-    "cert_file": "/opt/cloudnode/certs/server.crt",
-    "key_file": "/opt/cloudnode/certs/server.key"
-  },
-  "monitoring": {
-    "metrics_enabled": true,
-    "health_check_interval": "30s"
-  },
-  "limits": {
-    "max_connections": 1000,
-    "rate_limit_rps": 100,
-    "max_file_size": "10GB"
-  }
-}
+See `deployment/production_config.json` for full production settings.
+
+### CloudLink-mini Configuration
+
+**Agent Settings** (`.env`):
+```bash
+API_URL=https://xxx.execute-api.region.amazonaws.com/prod
+API_KEY=your-api-key
+NODE_NAME=my-node
 ```
+
+**Backend Settings** (`backend/samconfig.toml`):
+```toml
+[default.deploy.parameters]
+stack_name = "cloudlink-mini"
+region = "us-east-1"
+```
+
+See `cloudlink-mini/.env.example` for all options.
 
 ## 🔒 Security
 
-### TLS Configuration
-```bash
-# Generate certificates
-openssl req -x509 -newkey rsa:4096 -keyout server.key -out server.crt -days 365 -nodes
+### CloudNode Security
 
-# Update config
-{
-  "security": {
-    "tls_enabled": true,
-    "cert_file": "/opt/cloudnode/certs/server.crt", 
-    "key_file": "/opt/cloudnode/certs/server.key"
-  }
-}
+**TLS Configuration:**
+```bash
+openssl req -x509 -newkey rsa:4096 -keyout server.key -out server.crt -days 365 -nodes
 ```
 
-### Firewall Setup
+**Firewall:**
 ```bash
-# UFW (Ubuntu)
 sudo ufw allow 7000:7002/tcp comment "CloudNode Raft"
 sudo ufw allow 8080/tcp comment "CloudNode HTTP"
-
-# Firewalld (RHEL/CentOS)
-sudo firewall-cmd --permanent --add-port=7000-7002/tcp
-sudo firewall-cmd --permanent --add-port=8080/tcp
-sudo firewall-cmd --reload
 ```
+
+### CloudLink-mini Security
+
+- ✅ API Gateway with API keys
+- ✅ Pre-signed S3 URLs (5-min expiry)
+- ✅ WebRTC DTLS/SRTP encryption
+- ✅ Optional: Ed25519 node signatures
+- ✅ Optional: Cognito user pool
 
 ## 📊 API Reference
 
-### Cluster Management
+### CloudNode API
+
+**Cluster Management:**
 - `GET /cluster/status` - Cluster health and leadership
 - `GET /cluster/leader` - Current leader information
 - `GET /hosts` - Available storage hosts
 - `GET /metrics` - Performance metrics
 
-### File Operations  
+**File Operations:**
 - `POST /push_chunk_direct` - Upload file chunk
 - `GET /files/{id}` - Download file metadata
 - `DELETE /files/{id}` - Delete file
 
-### Monitoring
-- `GET /health` - Service health check
-- `GET /metrics` - Prometheus-compatible metrics
+### CloudLink-mini API
+
+**Node Management:**
+- `POST /register` - Register new node
+- `POST /heartbeat` - Update node metrics
+- `GET /list-nodes` - Get all nodes
+- `POST /get-peers` - Get neighbor nodes
+
+**Task Management:**
+- `POST /create-task` - Create new task
+- `POST /request-task` - Request task assignment
+- `POST /complete-task` - Mark task complete
+- `GET /list-tasks` - Get all tasks
+
+**WebRTC Signaling:**
+- `POST /signal-offer` - Send WebRTC offer
+- `POST /signal-answer` - Send WebRTC answer
+- `GET /signal-inbox` - Get pending signals
 
 ## 🔧 Troubleshooting
 
-### Common Issues
+### CloudNode Issues
 
-**Split Brain Prevention**
+**Split Brain Prevention:**
 ```bash
 # Always use odd number of nodes (3, 5, 7)
-# Check Raft logs for election issues
 journalctl -u cloudnode-agent | grep -i raft
 ```
 
-**Network Connectivity**
+**Network Connectivity:**
 ```bash
-# Test Raft ports
 telnet node2 7000
-
-# Check firewall
 sudo ufw status
-sudo iptables -L
 ```
 
-**Storage Issues**
+**Storage Issues:**
 ```bash
-# Check disk space
 df -h /opt/cloudnode
-
-# Verify permissions
 ls -la /opt/cloudnode/chunks
 ```
 
-**Performance Tuning**
-```bash
-# Increase file limits
-echo "cloudnode soft nofile 65536" >> /etc/security/limits.conf
-echo "cloudnode hard nofile 65536" >> /etc/security/limits.conf
+### CloudLink-mini Issues
 
-# Optimize Raft settings
-{
-  "raft_heartbeat_timeout": "1s",
-  "raft_election_timeout": "1s", 
-  "raft_commit_timeout": "50ms"
-}
+**Agent Won't Connect:**
+```bash
+# Check API URL
+echo $API_URL
+
+# Test endpoint
+curl $API_URL/list-nodes
+
+# Check logs
+python agent.py --verbose
+```
+
+**WebRTC Connection Fails:**
+```bash
+# Check STUN server
+ping stun.l.google.com
+
+# Verify NAT type
+# Use TURN server if behind symmetric NAT
+```
+
+**Task Execution Errors:**
+```bash
+# Check task logs in agent output
+# Verify S3 permissions
+# Check pre-signed URL expiry
 ```
 
 ## 📈 Scaling
 
-### Horizontal Scaling
-- Add nodes by including existing peers in configuration
-- Cluster automatically rebalances data across new nodes
-- No downtime required for scaling operations
+### CloudNode Scaling
 
-### Vertical Scaling
+**Horizontal:**
+- Add nodes by including existing peers in configuration
+- Cluster automatically rebalances data
+- Zero-downtime scaling
+
+**Vertical:**
 - Increase memory/CPU on existing nodes
 - Adjust connection limits and buffer sizes
-- Monitor performance metrics for bottlenecks
+
+### CloudLink-mini Scaling
+
+**Nodes:**
+- Unlimited nodes (DynamoDB auto-scales)
+- Each node maintains K=3 neighbors
+- Automatic peer discovery
+
+**Tasks:**
+- Queue via SQS for FIFO (optional)
+- S3 standard or Glacier for storage
+- Lambda concurrent execution limits
+
+## 📚 Documentation
+
+### CloudNode
+- `ARCHITECTURE.md` - System architecture overview
+- `PROJECT_SUMMARY.md` - Project statistics and achievements
+- `DEPLOYMENT_STATUS.md` - Deployment guide
+- `deployment/production_config.json` - Production configuration
+
+### CloudLink-mini
+- `cloudlink-mini/README.md` - Detailed project documentation
+- `cloudlink-mini/ARCHITECTURE.md` - Architecture deep dive
+- `cloudlink-mini/QUICKSTART.md` - Quick start guide
+- `cloudlink-mini/DEPLOYMENT_CHECKLIST.md` - AWS deployment steps
+- `cloudlink-mini/SHOWCASE.md` - Feature showcase
+- `cloudlink-mini/WHAT_WE_BUILT.md` - Build journey
+
+## 🎯 Use Cases
+
+### CloudNode
+- Enterprise file storage
+- Distributed databases
+- Content delivery networks
+- Backup and archival systems
+- Multi-datacenter replication
+
+### CloudLink-mini
+- Personal cloud storage
+- Distributed computing tasks
+- P2P file sharing
+- Edge computing
+- Home lab clusters
 
 ## 🤝 Contributing
 
@@ -348,16 +457,26 @@ echo "cloudnode hard nofile 65536" >> /etc/security/limits.conf
 4. Push to branch (`git push origin feature/amazing-feature`)
 5. Open Pull Request
 
+See `cloudlink-mini/CONTRIBUTING.md` for detailed guidelines.
+
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 
-- [HashiCorp Raft](https://github.com/hashicorp/raft) - Consensus algorithm implementation
+### CloudNode
+- [HashiCorp Raft](https://github.com/hashicorp/raft) - Consensus algorithm
 - [Gorilla WebSocket](https://github.com/gorilla/websocket) - WebSocket library
 - [Next.js](https://nextjs.org/) - Dashboard framework
 
+### CloudLink-mini
+- [AWS SAM](https://aws.amazon.com/serverless/sam/) - Serverless framework
+- [aiortc](https://github.com/aiortc/aiortc) - WebRTC for Python
+- [React](https://react.dev/) - Dashboard UI
+
 ---
 
-**CloudNode** - Enterprise-grade distributed storage for the modern cloud. 🌐
+**CloudLink** - Distributed cloud platform for the modern era. 🌐
+
+**Built with ❤️ for enterprise reliability and personal cloud freedom.**

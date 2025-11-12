@@ -70,3 +70,47 @@ htmlcov/
 *.o
 *.a
 *.exe
+
+# Compiled binaries
+cloudnode-agent-*
+cloudnode-client-*
+cloudnode-host-agent
+
+# Large archives and tarballs
+*.tar.gz
+*.tar
+*.zip
+*.7z
+
+# Raft data directories
+raft_node*/
+data/raft*/
+
+# Chunk storage
+chunks_node*/
+data/chunks*/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# macOS specific
+com.cloudnode.agent.plist
+
+# Next.js
+.next/
+out/
+
+# Vercel
+.vercel
+
+# AWS SAM
+.aws-sam/
+samconfig.toml
+
+# Python virtual environments
+.venv/
+
+# Test files
+test_push.py
